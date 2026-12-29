@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gender Bias Detection - Text Classification</title>
+    <title>Thai Bias Lab</title>
+    <link rel="icon" href="{{ url_for('static', filename='icon.png') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
@@ -11,8 +12,8 @@
         <!-- Header -->
         <header class="header">
             <div class="header-content">
-                <h1>Gender Bias Detection</h1>
-                <p class="subtitle">Text Classification using MiniLM Model</p>
+                <h1>Thai Bias Lab</h1>
+                <p class="subtitle">Explore gender bias classification in Thai social text</p>
             </div>
         </header>
 
@@ -25,7 +26,9 @@
                     <textarea 
                         id="textInput" 
                         class="text-input" 
-                        placeholder="Paste or type text here..." 
+                        placeholder="วางข้อความภาษาไทยที่นี่"
+                        lang="th"
+                        maxlength="{{ max_text_length }}"
                         rows="8"
                     ></textarea>
                     <div class="input-info">
@@ -35,28 +38,29 @@
 
                 <div class="button-group">
                     <button id="analyzeBtn" class="btn btn-primary">Analyze Text</button>
+                    <button id="sampleBtn" class="btn btn-secondary" type="button">Try an example</button>
                     <button id="clearBtn" class="btn btn-secondary">Clear</button>
                 </div>
             </section>
 
             <!-- Loading Indicator -->
-            <div id="loadingIndicator" class="loading hidden">
+            <div id="loadingIndicator" class="loading hidden" role="status">
                 <div class="spinner"></div>
                 <p>Analyzing text...</p>
             </div>
 
             <!-- Error Message -->
-            <div id="errorMessage" class="error-message hidden"></div>
+            <div id="errorMessage" class="error-message hidden" role="alert"></div>
 
             <!-- Results Section -->
-            <section id="resultsSection" class="results-section hidden">
+            <section id="resultsSection" class="results-section hidden" aria-live="polite">
                 <!-- Primary Prediction -->
                 <div class="prediction-box">
                     <h2>Classification Result</h2>
                     <div class="primary-result">
                         <div class="result-label-container">
                             <span class="result-label" id="predictedLabel">-</span>
-                            <span class="confidence-badge" id="confidenceBadge">-</span>
+                            <span class="confidence-badge" id="confidenceBadge" aria-label="Top model score">-</span>
                         </div>
                         <p class="result-description" id="resultDescription">-</p>
                     </div>
@@ -64,7 +68,7 @@
 
                 <!-- Confidence Scores -->
                 <div class="scores-box">
-                    <h3>Confidence Scores for All Categories</h3>
+                    <h3>Scores by category</h3>
                     <div class="scores-grid" id="scoresGrid">
                         <!-- Generated dynamically -->
                     </div>
@@ -80,7 +84,8 @@
 
         <!-- Footer -->
         <footer class="footer">
-            <p>Gender Bias Detection System | Powered by MiniLM Transformer</p>
+            <p>The classifier reads the first 128 tokens and can misread neutral or supportive statements as biased.</p>
+            <p><a href="https://github.com/thunder121x/gender-bias-detection">Research and source code</a></p>
         </footer>
     </div>
 

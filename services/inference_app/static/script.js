@@ -6,6 +6,7 @@
 // DOM Elements
 const textInput = document.getElementById('textInput');
 const analyzeBtn = document.getElementById('analyzeBtn');
+const sampleBtn = document.getElementById('sampleBtn');
 const clearBtn = document.getElementById('clearBtn');
 const charCount = document.getElementById('charCount');
 const loadingIndicator = document.getElementById('loadingIndicator');
@@ -45,6 +46,14 @@ clearBtn.addEventListener('click', () => {
     textInput.focus();
 });
 
+sampleBtn.addEventListener('click', () => {
+    textInput.value = 'ทุกคนควรมีโอกาสเท่าเทียมกันในการเรียนและการทำงาน';
+    charCount.textContent = textInput.value.length;
+    resultsSection.classList.add('hidden');
+    errorMessage.classList.add('hidden');
+    textInput.focus();
+});
+
 /**
  * Handle analyze button click
  */
@@ -63,6 +72,7 @@ textInput.addEventListener('keydown', (e) => {
  * Main function to analyze text via API
  */
 async function analyzeText() {
+    if (analyzeBtn.disabled) return;
     const text = textInput.value.trim();
 
     // Validation
@@ -71,11 +81,7 @@ async function analyzeText() {
         return;
     }
 
-    if (text.length < 5) {
-        showError('Please enter at least 5 characters.');
-        return;
-    }
-
+    [analyzeBtn, clearBtn, sampleBtn, textInput].forEach(control => { control.disabled = true; });
     // Show loading, hide results/errors
     loadingIndicator.classList.remove('hidden');
     resultsSection.classList.add('hidden');
@@ -87,25 +93,21 @@ async function analyzeText() {
             headers: {
                 'Content-Type': 'application/json',
             },
-            body: JSON.stringify({ text: text })
+            body: JSON.stringify({ text }),
+            signal: AbortSignal.timeout(15000),
         });
 
-        if (!response.ok) {
-            throw new Error(`Server error: ${response.status}`);
-        }
-
         const data = await response.json();
-
-        if (data.error) {
-            showError(data.error);
+        if (!response.ok) {
+            showError(data.error || 'The classifier is unavailable.');
         } else {
             displayResults(data);
         }
-    } catch (error) {
-        showError(`Error analyzing text: ${error.message}`);
-        console.error('Error:', error);
+    } catch {
+        showError('The request did not complete. Try again.');
     } finally {
         loadingIndicator.classList.add('hidden');
+        [analyzeBtn, clearBtn, sampleBtn, textInput].forEach(control => { control.disabled = false; });
     }
 }
 

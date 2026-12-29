@@ -1,3 +1,5 @@
-flask>=3.0
-torch>=2.2
-transformers>=4.40
+Flask>=3.1,<4
+gunicorn>=23,<26
+huggingface-hub>=0.34,<1
+torch>=2.6,<3
+transformers>=4.57,<5
