@@ -16,3 +16,26 @@ jobs:
       - run: pip install "Flask>=3.1,<4"
       - run: python -m unittest -v
       - run: node --check static/script.js
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the CPU image
+        run: docker build -t thai-bias-lab-ci services/inference_app
+      - name: Start Gunicorn and load the published checkpoint
+        run: |
+          docker run -d --name thai-bias-lab-ci -p 127.0.0.1:6000:6000 thai-bias-lab-ci
+          curl --fail --retry 70 --retry-delay 3 --retry-all-errors http://127.0.0.1:6000/api/health |
+            jq -e '.status == "ok" and .device == "cpu"'
+      - name: Verify the browser entry point and real inference
+        run: |
+          curl --fail http://127.0.0.1:6000/ | grep -q 'Thai Bias Lab'
+          curl --fail http://127.0.0.1:6000/api/predict \
+            -H 'Content-Type: application/json' \
+            --data '{"text":"ทุกคนควรมีโอกาสเท่าเทียมกันในการเรียนและการทำงาน"}' |
+            jq -e '.predicted_label == "neutral" and (.all_scores | length == 6)'
+      - if: failure()
+        run: docker logs thai-bias-lab-ci || true
+      - if: always()
+        run: docker rm -f thai-bias-lab-ci || true
